@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import LiveCalls from "./LiveCalls";
 
 const LOGIN_URL = "http://127.0.0.1:8000/accounts/google/login/";
 const STATUSES = ["waiting", "assigned", "resolved"];
@@ -34,6 +35,7 @@ export default function App() {
     <>
       <header>CourseLine</header>
       <main>
+        <LiveCalls />
         <h2>Escalations</h2>
         {error ? (
           <p><a href={LOGIN_URL}>Sign in with an approved account</a></p>

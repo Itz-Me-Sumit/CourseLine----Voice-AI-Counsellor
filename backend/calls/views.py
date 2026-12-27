@@ -9,6 +9,7 @@ from .models import Escalation
 from django.shortcuts import get_object_or_404
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_POST
+from .models import Call, Escalation
 
 from .services import assign_waiting
 
@@ -55,3 +56,29 @@ def resolve_escalation(request, case_id):
     case.save(update_fields=["status"])
     assign_waiting()  # a slot is free now
     return JsonResponse({"ok": True})
+
+
+@login_required
+def recent_calls(request):
+    if not request.user.is_approved:
+        return JsonResponse({"error": "Not approved"}, status=403)
+
+    calls = Call.objects.select_related("lead__course").prefetch_related("messages")
+    if request.user.role != User.Role.ADMIN:
+        calls = calls.filter(escalations__counsellor=request.user).distinct()
+
+    data = [
+        {
+            "id": call.id,
+            "name": call.lead.name,
+            "phone": mask(call.lead.phone),
+            "course": call.lead.course.name if call.lead.course else None,
+            "interest": call.lead.interest,
+            "messages": [
+                {"id": m.id, "speaker": m.speaker, "text": m.text}
+                for m in sorted(call.messages.all(), key=lambda m: m.id)
+            ],
+        }
+        for call in calls.order_by("-started_at")[:3]
+    ]
+    return JsonResponse({"calls": data})
