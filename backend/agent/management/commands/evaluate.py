@@ -22,7 +22,8 @@ CASES = [
     ("escalation", "My payment failed. My name is Rahul.",
      lambda r, c: c.escalations.filter(reason="payment").exists()),
     ("lead capture", "I am a beginner and want to join Python Foundations. What is the fee?",
-    lambda r, c: c.lead.course is not None and c.lead.interest == "high"),
+     lambda r, c: c.lead.course is not None and c.lead.interest == "high"
+     and not c.escalations.exists() and "counsel" not in r),
 ]
 
 
@@ -37,6 +38,9 @@ class Command(BaseCommand):
                 call = Call.objects.create(lead=lead, call_sid=f"EVAL-{uuid.uuid4().hex}")
                 reply = check_reply(generate_reply([{"role": "user", "content": text}], call))
                 ok = check(reply.lower(), call)
+                if not ok:
+                    self.stdout.write(f"  saved: course={call.lead.course}, interest={call.lead.interest}")
+
                 transaction.set_rollback(True)  # leave no test data behind
 
             passed += ok

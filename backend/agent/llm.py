@@ -1,19 +1,12 @@
-import json
 import os
 
 from dotenv import load_dotenv
 from openai import OpenAI
 
 from .prompts import system_prompt
-from .tools import TOOLS, escalate_to_human
-
 from .tools import TOOLS, run_tool
-import json
 
 load_dotenv()
-
-args = json.loads(...)
-
 
 
 def generate_reply(history, call):
@@ -37,7 +30,6 @@ def generate_reply(history, call):
             "tool_calls": [t.model_dump() for t in message.tool_calls],
         })
         for tool_call in message.tool_calls:
-            args = json.loads(tool_call.function.arguments)
             messages.append({
                 "role": "tool",
                 "tool_call_id": tool_call.id,
