@@ -2,12 +2,19 @@ from django.core.management.base import BaseCommand
 
 from agent.llm import generate_reply
 
+import uuid
+
+from calls.models import Call, Lead, Message
 
 class Command(BaseCommand):
     help = "Talk to the agent in the terminal."
 
     def handle(self, *args, **options):
         history = []
+
+        lead, _ = Lead.objects.get_or_create(phone="+910000000000")
+        call = Call.objects.create(lead=lead, call_sid=f"CHAT-{uuid.uuid4().hex}")
+
         self.stdout.write("Type 'bye' to stop.")
 
         while True:
@@ -18,6 +25,8 @@ class Command(BaseCommand):
                 continue
 
             history.append({"role": "user", "content": text})
-            reply = generate_reply(history)
+            reply = generate_reply(history, call)
+            Message.objects.create(call=call, speaker="caller", text=text)
+            Message.objects.create(call=call, speaker="agent", text=reply)
             history.append({"role": "assistant", "content": reply})
             self.stdout.write(f"Agent: {reply}")

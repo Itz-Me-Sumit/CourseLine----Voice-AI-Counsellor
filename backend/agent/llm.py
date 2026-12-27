@@ -1,21 +1,41 @@
+import json
 import os
 
 from dotenv import load_dotenv
 from openai import OpenAI
 
 from .prompts import system_prompt
+from .tools import TOOLS, escalate_to_human
 
 load_dotenv()
 
 
-def generate_reply(history):
-    """history is a list of {"role": ..., "content": ...} dicts."""
+def generate_reply(history, call):
     client = OpenAI(
         base_url="https://openrouter.ai/api/v1",
         api_key=os.environ["OPENROUTER_API_KEY"],
     )
-    response = client.chat.completions.create(
-        model=os.environ["LLM_MODEL"],
-        messages=[{"role": "system", "content": system_prompt()}, *history],
-    )
-    return response.choices[0].message.content
+    messages = [{"role": "system", "content": system_prompt()}, *history]
+
+    for _ in range(3):
+        message = client.chat.completions.create(
+            model=os.environ["LLM_MODEL"], messages=messages, tools=TOOLS
+        ).choices[0].message
+
+        if not message.tool_calls:
+            return message.content
+
+        messages.append({
+            "role": "assistant",
+            "content": message.content,
+            "tool_calls": [t.model_dump() for t in message.tool_calls],
+        })
+        for tool_call in message.tool_calls:
+            args = json.loads(tool_call.function.arguments)
+            messages.append({
+                "role": "tool",
+                "tool_call_id": tool_call.id,
+                "content": escalate_to_human(call, **args),
+            })
+
+    return "Sorry, something went wrong. Please try again."
