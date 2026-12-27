@@ -32,3 +32,18 @@ class AssignmentTests(TestCase):
         assign_waiting()
         third.refresh_from_db()
         self.assertEqual(third.counsellor, a)
+
+class DashboardApiTests(TestCase):
+    def test_counsellor_sees_only_own_cases(self):
+        me = User.objects.create_user(username="me", email="me@example.com", is_approved=True)
+        other = User.objects.create_user(username="other", email="o@example.com", is_approved=True)
+        lead = Lead.objects.create(phone="+919876543210")
+        call = Call.objects.create(lead=lead, call_sid="API1")
+        for user in (me, other):
+            Escalation.objects.create(call=call, reason="payment", counsellor=user)
+
+        self.client.force_login(me)
+        cases = self.client.get("/api/escalations/").json()["cases"]
+
+        self.assertEqual(len(cases), 1)
+        self.assertEqual(cases[0]["phone"], "******3210")
