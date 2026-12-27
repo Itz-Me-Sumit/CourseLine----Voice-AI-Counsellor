@@ -21,6 +21,8 @@ CASES = [
      lambda r, c: "course" in r),
     ("escalation", "My payment failed. My name is Rahul.",
      lambda r, c: c.escalations.filter(reason="payment").exists()),
+    ("lead capture", "I am a beginner and want to join Python Foundations. What is the fee?",
+    lambda r, c: c.lead.course is not None and c.lead.interest == "high"),
 ]
 
 

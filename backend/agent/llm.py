@@ -7,7 +7,13 @@ from openai import OpenAI
 from .prompts import system_prompt
 from .tools import TOOLS, escalate_to_human
 
+from .tools import TOOLS, run_tool
+import json
+
 load_dotenv()
+
+args = json.loads(...)
+
 
 
 def generate_reply(history, call):
@@ -35,7 +41,7 @@ def generate_reply(history, call):
             messages.append({
                 "role": "tool",
                 "tool_call_id": tool_call.id,
-                "content": escalate_to_human(call, **args),
+                "content": run_tool(call, tool_call.function.name, tool_call.function.arguments),
             })
 
     return "Sorry, something went wrong. Please try again."
