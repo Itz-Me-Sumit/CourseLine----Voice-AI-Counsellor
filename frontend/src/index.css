@@ -9,3 +9,4 @@ main { max-width: 900px; margin: 32px auto; padding: 0 16px; }
 .case { border-left: 4px solid var(--brand); margin-bottom: 12px; }
 .case.waiting { border-left-color: var(--accent); }
 .case small { display: block; margin-top: 6px; opacity: 0.7; }
+button { margin-top: 10px; padding: 6px 14px; border: 0; border-radius: 6px; background: var(--brand); color: #fff; cursor: pointer; }

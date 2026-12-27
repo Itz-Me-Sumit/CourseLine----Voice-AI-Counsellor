@@ -6,11 +6,14 @@ from voice.views import incoming_call
 
 from calls.views import escalations
 
+from calls.views import escalations, resolve_escalation
+
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("accounts/", include("allauth.urls")),
     path("me/", me),
     path("voice/incoming/", incoming_call),
     path("api/escalations/", escalations),
-    
+    path("api/escalations/<int:case_id>/resolve/", resolve_escalation),
+
 ]

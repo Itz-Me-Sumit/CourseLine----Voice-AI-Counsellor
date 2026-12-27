@@ -3,6 +3,14 @@ import { useEffect, useState } from "react";
 const LOGIN_URL = "http://127.0.0.1:8000/accounts/google/login/";
 const STATUSES = ["waiting", "assigned", "resolved"];
 
+function resolveCase(id) {
+  const token = document.cookie.match(/csrftoken=([^;]+)/)?.[1];
+  fetch(`/api/escalations/${id}/resolve/`, {
+    method: "POST",
+    headers: { "X-CSRFToken": token },
+  });
+}
+
 export default function App() {
   const [cases, setCases] = useState([]);
   const [error, setError] = useState(false);
@@ -44,6 +52,9 @@ export default function App() {
               <div key={c.id} className={`case ${c.status}`}>
                 <strong>{c.name || "Unknown caller"}</strong> ({c.phone})
                 <small>{c.reason} | {c.status} | {c.counsellor || "not assigned"}</small>
+                {c.status === "assigned" && (
+                  <button onClick={() => resolveCase(c.id)}>Mark resolved</button>
+                )}
               </div>
             ))}
           </>
