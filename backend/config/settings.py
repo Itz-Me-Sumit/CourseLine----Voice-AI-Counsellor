@@ -38,6 +38,7 @@ ALLOWED_HOSTS = []
 # Application definition
 
 INSTALLED_APPS = [
+    "daphne",
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -48,7 +49,7 @@ INSTALLED_APPS = [
     "accounts",
     "calls",
     "agent",
-    
+    "voice",
 ]
 
 MIDDLEWARE = [
@@ -140,3 +141,4 @@ MAILERS = {
 
 
 AUTH_USER_MODEL = "accounts.User"
+ASGI_APPLICATION = "config.asgi.application"

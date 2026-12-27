@@ -1,0 +1,34 @@
+from channels.db import database_sync_to_async
+from channels.generic.websocket import AsyncJsonWebsocketConsumer
+
+from agent.guardrails import check_reply, clean_input
+from agent.llm import generate_reply
+from calls.models import Call, Lead, Message
+
+
+class VoiceConsumer(AsyncJsonWebsocketConsumer):
+    async def connect(self):
+        self.call = None
+        self.history = []
+        await self.accept()
+
+    async def receive_json(self, data):
+        if data["type"] == "setup":
+            self.call = await self.start_call(data["from"], data["callSid"])
+        elif data["type"] == "prompt" and data.get("last") and self.call:
+            reply = await self.answer(clean_input(data["voicePrompt"]))
+            await self.send_json({"type": "text", "token": reply, "last": True})
+
+    @database_sync_to_async
+    def start_call(self, phone, call_sid):
+        lead, _ = Lead.objects.get_or_create(phone=phone)
+        return Call.objects.create(lead=lead, call_sid=call_sid)
+
+    @database_sync_to_async
+    def answer(self, text):
+        self.history.append({"role": "user", "content": text})
+        reply = check_reply(generate_reply(self.history, self.call))
+        self.history.append({"role": "assistant", "content": reply})
+        Message.objects.create(call=self.call, speaker="caller", text=text)
+        Message.objects.create(call=self.call, speaker="agent", text=reply)
+        return reply

@@ -4,6 +4,8 @@ from agent.llm import generate_reply
 
 import uuid
 
+from agent.guardrails import check_reply, clean_input
+
 from calls.models import Call, Lead, Message
 
 class Command(BaseCommand):
@@ -18,14 +20,14 @@ class Command(BaseCommand):
         self.stdout.write("Type 'bye' to stop.")
 
         while True:
-            text = input("Student: ").strip()
+            text = clean_input(input("Student: "))
             if text.lower() == "bye":
                 break
             if not text:
                 continue
 
             history.append({"role": "user", "content": text})
-            reply = generate_reply(history, call)
+            reply = check_reply(generate_reply(history, call))
             Message.objects.create(call=call, speaker="caller", text=text)
             Message.objects.create(call=call, speaker="agent", text=reply)
             history.append({"role": "assistant", "content": reply})
