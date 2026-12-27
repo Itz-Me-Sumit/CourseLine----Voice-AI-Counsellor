@@ -17,7 +17,9 @@ Including another URLconf
 
 from django.contrib import admin
 from django.urls import path
+from voice.views import incoming_call
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+    path("voice/incoming/", incoming_call),
 ]

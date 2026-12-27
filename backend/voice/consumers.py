@@ -4,12 +4,21 @@ from channels.generic.websocket import AsyncJsonWebsocketConsumer
 from agent.guardrails import check_reply, clean_input
 from agent.llm import generate_reply
 from calls.models import Call, Lead, Message
+import os
+from .security import from_twilio
+
 
 
 class VoiceConsumer(AsyncJsonWebsocketConsumer):
     async def connect(self):
         self.call = None
         self.history = []
+        headers = dict(self.scope["headers"])
+        signature = headers.get(b"x-twilio-signature", b"").decode()
+        url = f"wss://{os.environ['PUBLIC_HOST']}/ws/voice/"
+        if not from_twilio(url, {}, signature):
+            await self.close()
+            return
         await self.accept()
 
     async def receive_json(self, data):
