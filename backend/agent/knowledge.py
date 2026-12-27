@@ -8,7 +8,7 @@ def course_catalog():
         batch = course.next_batch_date or "not announced"
         lines.append(
             f"- {course.name} | {course.get_category_display()} | "
-            f"level: {course.get_level_display()} | fees: INR {course.fees} | "
+            f"level: {course.get_level_display()} | fees: {int(course.fees)} rupees | "
             f"duration: {course.duration_weeks} weeks | next batch: {batch} | "
             f"{course.description}"
         )
