@@ -1,0 +1,9 @@
+[project]
+name = "the-voice-ai-agent"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "django>=6.1.4",
+    "openai>=3.76.1",
+    "python-dotenv>=1.2.5",
+]
