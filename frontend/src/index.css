@@ -1,0 +1,11 @@
+:root { --bg: #f7f4ee; --card: #fffdf9; --ink: #1f2a27; --brand: #14453d; --accent: #c7771a; --line: #e6dfd2; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Segoe UI", system-ui, sans-serif; }
+header { background: var(--brand); color: #fff; padding: 16px 32px; font-size: 20px; font-weight: 600; }
+main { max-width: 900px; margin: 32px auto; padding: 0 16px; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 24px; }
+.stat, .case { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 16px; }
+.stat b { display: block; font-size: 28px; }
+.case { border-left: 4px solid var(--brand); margin-bottom: 12px; }
+.case.waiting { border-left-color: var(--accent); }
+.case small { display: block; margin-top: 6px; opacity: 0.7; }
