@@ -9,4 +9,5 @@ dependencies = [
     "openai>=3.76.1",
     "python-dotenv>=1.2.5",
     "twilio>=9.14.1",
+    "whitenoise>=6.12.0",
 ]
