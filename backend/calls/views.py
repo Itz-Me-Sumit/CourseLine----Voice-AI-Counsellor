@@ -31,7 +31,9 @@ def escalations(request):
         {
             "id": case.id,
             "name": case.call.lead.name,
-            "phone": mask(case.call.lead.phone),
+            "phone": case.call.lead.phone
+            if case.counsellor == request.user and case.status == Escalation.Status.ASSIGNED
+            else mask(case.call.lead.phone),
             "reason": case.get_reason_display(),
             "status": case.status,
             "summary": case.call.summary,

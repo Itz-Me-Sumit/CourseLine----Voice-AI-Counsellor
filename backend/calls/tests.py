@@ -47,3 +47,13 @@ class DashboardApiTests(TestCase):
 
         self.assertEqual(len(cases), 1)
         self.assertEqual(cases[0]["phone"], "******3210")
+    def test_assigned_counsellor_gets_full_number(self):
+        me = User.objects.create_user(username="me", email="me@example.com", is_approved=True)
+        lead = Lead.objects.create(phone="+919876543210")
+        call = Call.objects.create(lead=lead, call_sid="API2")
+        Escalation.objects.create(call=call, reason="payment", counsellor=me, status="assigned")
+
+        self.client.force_login(me)
+        cases = self.client.get("/api/escalations/").json()["cases"]
+
+        self.assertEqual(cases[0]["phone"], "+919876543210")
