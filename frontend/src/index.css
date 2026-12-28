@@ -15,3 +15,12 @@ main { max-width: 1180px; margin: 24px auto; padding: 0 16px; }
 .bubble.agent { margin-left: auto; background: #e3eee9; }
 .login { max-width: 380px; margin: 80px auto; text-align: center; }
 button, .btn { display: inline-block; margin-top: 8px; padding: 8px 18px; border: 0; border-radius: 8px; background: var(--brand); color: #fff; text-decoration: none; cursor: pointer; }
+.team { margin-top: 28px; }
+.add { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+.add button { margin: 0; }
+.add input { padding: 9px 12px; min-width: 260px; border: 1px solid var(--line); border-radius: 8px; }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; background: var(--card); }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+td button { margin: 0; }
+td input[type="number"] { width: 70px; padding: 6px; }

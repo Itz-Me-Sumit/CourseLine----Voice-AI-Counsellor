@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import LiveCalls from "./LiveCalls";
 import Landing from "./Landing";
+import AdminPanel from "./AdminPanel";
 
 const SERVER = import.meta.env.DEV ? "http://127.0.0.1:8000" : "";
 const STATUSES = ["waiting", "assigned", "resolved"];
@@ -50,6 +51,7 @@ export default function App() {
             </div>
           ))}
         </div>
+        <AdminPanel />
         <div className="columns">
           <section>
             <h2>Escalations</h2>
