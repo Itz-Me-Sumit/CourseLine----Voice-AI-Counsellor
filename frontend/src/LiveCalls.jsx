@@ -18,12 +18,13 @@ export default function LiveCalls() {
   return (
     <section>
       <h2>Recent calls</h2>
+      {calls.length === 0 && <p className="muted">No calls yet.</p>}
       {calls.map((call) => (
         <div key={call.id} className="case">
-          <strong>{call.name || "Unknown caller"}</strong> ({call.phone})
-          <small>Course: {call.course || "not known yet"} | Interest: {call.interest}</small>
+          <strong>{call.name || "Unknown caller"}</strong> <span className="muted">{call.phone}</span>
+          <div className="muted">{call.course || "Course not known yet"} | Interest: {call.interest}</div>
           {call.messages.map((m) => (
-            <p key={m.id}><b>{m.speaker === "agent" ? "Agent" : "Caller"}:</b> {m.text}</p>
+            <div key={m.id} className={`bubble ${m.speaker}`}>{m.text}</div>
           ))}
         </div>
       ))}

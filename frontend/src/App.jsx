@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import LiveCalls from "./LiveCalls";
 
-const LOGIN_URL = "http://127.0.0.1:8000/accounts/login/";
+const SERVER = "http://127.0.0.1:8000";
 const STATUSES = ["waiting", "assigned", "resolved"];
 
 function resolveCase(id) {
@@ -27,40 +27,52 @@ export default function App() {
         .catch(() => setError(true));
 
     load();
-    const timer = setInterval(load, 3000); // refresh every 3 seconds
+    const timer = setInterval(load, 3000);
     return () => clearInterval(timer);
   }, []);
 
+  if (error) {
+    return (
+      <div className="login">
+        <h1>CourseLine</h1>
+        <p className="muted">Counsellor dashboard</p>
+        <a className="btn" href={`${SERVER}/accounts/login/`}>Sign in</a>
+      </div>
+    );
+  }
+
   return (
     <>
-      <header>CourseLine</header>
+      <header>
+        CourseLine
+        <a href={`${SERVER}/accounts/logout/`}>Sign out</a>
+      </header>
       <main>
-        <LiveCalls />
-        <h2>Escalations</h2>
-        {error ? (
-          <p><a href={LOGIN_URL}>Sign in with an approved account</a></p>
-        ) : (
-          <>
-            <div className="stats">
-              {STATUSES.map((status) => (
-                <div key={status} className="stat">
-                  <b>{cases.filter((c) => c.status === status).length}</b>
-                  {status}
-                </div>
-              ))}
+        <div className="stats">
+          {STATUSES.map((status) => (
+            <div key={status} className="stat">
+              <b>{cases.filter((c) => c.status === status).length}</b>
+              {status}
             </div>
-            {cases.length === 0 && <p>No cases yet.</p>}
+          ))}
+        </div>
+        <div className="columns">
+          <section>
+            <h2>Escalations</h2>
+            {cases.length === 0 && <p className="muted">No cases yet.</p>}
             {cases.map((c) => (
               <div key={c.id} className={`case ${c.status}`}>
-                <strong>{c.name || "Unknown caller"}</strong> ({c.phone}) {c.summary && <p>{c.summary}</p>}
-                <small>{c.reason} | {c.status} | {c.counsellor || "not assigned"}</small>
+                <strong>{c.name || "Unknown caller"}</strong> <span className="muted">{c.phone}</span>
+                {c.summary && <p>{c.summary}</p>}
+                <div className="muted">{c.reason} | {c.status} | {c.counsellor || "not assigned"}</div>
                 {c.status === "assigned" && (
                   <button onClick={() => resolveCase(c.id)}>Mark resolved</button>
                 )}
               </div>
             ))}
-          </>
-        )}
+          </section>
+          <LiveCalls />
+        </div>
       </main>
     </>
   );
