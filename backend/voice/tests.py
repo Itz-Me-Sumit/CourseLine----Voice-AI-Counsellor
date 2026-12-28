@@ -33,3 +33,13 @@ class VoiceSocketTests(TransactionTestCase):
             self.assertEqual(reply["token"], "Hello there.")
             self.assertEqual(await Message.objects.acount(), 2)
             await ws.disconnect()
+    async def test_llm_failure_gives_fallback(self):
+        with patch("voice.consumers.generate_reply", side_effect=RuntimeError):
+            ws = WebsocketCommunicator(application, "/ws/voice/", headers=signed_headers())
+            await ws.connect()
+            await ws.send_json_to({"type": "setup", "callSid": "CA2", "from": "+10000000000"})
+            await ws.send_json_to({"type": "prompt", "voicePrompt": "Hi", "last": True})
+            reply = await ws.receive_json_from(timeout=5)
+            self.assertIn("Sorry", reply["token"])
+            await ws.disconnect()
+            

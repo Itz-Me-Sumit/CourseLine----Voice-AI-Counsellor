@@ -6,7 +6,11 @@ from agent.llm import generate_reply
 from calls.models import Call, Lead, Message
 import os
 from .security import from_twilio
+import logging
 
+from django.utils import timezone
+
+logger = logging.getLogger(__name__)
 
 
 class VoiceConsumer(AsyncJsonWebsocketConsumer):
@@ -25,7 +29,11 @@ class VoiceConsumer(AsyncJsonWebsocketConsumer):
         if data["type"] == "setup":
             self.call = await self.start_call(data["from"], data["callSid"])
         elif data["type"] == "prompt" and data.get("last") and self.call:
-            reply = await self.answer(clean_input(data["voicePrompt"]))
+            try:
+                reply = await self.answer(clean_input(data["voicePrompt"]))
+            except Exception:
+                logger.exception("Agent reply failed")
+                reply = "Sorry, I had a problem. Please say that again."
             await self.send_json({"type": "text", "token": reply, "last": True})
 
     @database_sync_to_async
@@ -41,3 +49,6 @@ class VoiceConsumer(AsyncJsonWebsocketConsumer):
         Message.objects.create(call=self.call, speaker="caller", text=text)
         Message.objects.create(call=self.call, speaker="agent", text=reply)
         return reply
+    async def disconnect(self, code):
+        if self.call:
+            await Call.objects.filter(pk=self.call.pk).aupdate(ended_at=timezone.now())
