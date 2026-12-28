@@ -1,0 +1,8 @@
+{% extends "allauth/layouts/base.html" %}
+{% block head_title %}Waiting for approval{% endblock %}
+{% block content %}
+<h1>Almost there</h1>
+<p>Your account <strong>{{ user.email }}</strong> is created. An admin needs to approve it before you can see cases.</p>
+<p>You will get an email once it is approved.</p>
+<p><a href="{% url 'account_logout' %}">Sign out</a></p>
+{% endblock %}

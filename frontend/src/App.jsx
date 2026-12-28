@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import LiveCalls from "./LiveCalls";
+import Landing from "./Landing";
 
 const SERVER = import.meta.env.DEV ? "http://127.0.0.1:8000" : "";
 const STATUSES = ["waiting", "assigned", "resolved"];
@@ -14,7 +15,7 @@ function resolveCase(id) {
 
 export default function App() {
   const [cases, setCases] = useState([]);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
     const load = () =>
@@ -31,15 +32,8 @@ export default function App() {
     return () => clearInterval(timer);
   }, []);
 
-  if (error) {
-    return (
-      <div className="login">
-        <h1>CourseLine</h1>
-        <p className="muted">Counsellor dashboard</p>
-        <a className="btn" href={`${SERVER}/accounts/login/`}>Sign in</a>
-      </div>
-    );
-  }
+  if (error === null) return null;
+  if (error) return <Landing server={SERVER} />;
 
   return (
     <>
