@@ -30,9 +30,9 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.environ.get("DJANGO_DEBUG") == "True"
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ["127.0.0.1", "localhost", os.environ["PUBLIC_HOST"].split(":")[0]]
 
 
 # Application definition
@@ -177,4 +177,10 @@ SOCIALACCOUNT_PROVIDERS = {
 
 LOGIN_REDIRECT_URL = "/me/"
 
-CSRF_TRUSTED_ORIGINS = ["http://127.0.0.1:5173"]
+CSRF_TRUSTED_ORIGINS = ["http://127.0.0.1:5173", f"https://{os.environ['PUBLIC_HOST']}"]
+DASHBOARD_URL = os.environ.get("DASHBOARD_URL", "/")
+
+if not DEBUG:
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True

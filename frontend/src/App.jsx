@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import LiveCalls from "./LiveCalls";
 
-const SERVER = "http://127.0.0.1:8000";
+const SERVER = import.meta.env.DEV ? "http://127.0.0.1:8000" : "";
 const STATUSES = ["waiting", "assigned", "resolved"];
 
 function resolveCase(id) {
