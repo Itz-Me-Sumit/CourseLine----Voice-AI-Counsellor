@@ -141,9 +141,17 @@ STATIC_URL = "static/"
 
 MAILERS = {
     "default": {
-        "BACKEND": "django.core.mail.backends.console.EmailBackend",
+        "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
+        "OPTIONS": {
+            "host": "smtp.gmail.com",
+            "use_tls": True,
+            "username": os.environ["EMAIL_USER"],
+            "password": os.environ["EMAIL_APP_PASSWORD"],
+        },
     },
 }
+DEFAULT_FROM_EMAIL = os.environ["EMAIL_USER"]
+ACCOUNT_SIGNUP_FIELDS = ["email*", "username*", "password1*", "password2*"]
 
 
 AUTH_USER_MODEL = "accounts.User"
