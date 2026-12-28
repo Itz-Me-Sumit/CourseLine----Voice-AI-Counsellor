@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import LiveCalls from "./LiveCalls";
 
-const LOGIN_URL = "http://127.0.0.1:8000/accounts/google/login/";
+const LOGIN_URL = "http://127.0.0.1:8000/accounts/login/";
 const STATUSES = ["waiting", "assigned", "resolved"];
 
 function resolveCase(id) {
