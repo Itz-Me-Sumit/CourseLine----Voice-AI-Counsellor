@@ -15,6 +15,7 @@ class Command(BaseCommand):
             username="demo", defaults={"email": os.environ["DEMO_EMAIL"]}
         )
         user.set_password(os.environ["DEMO_PASSWORD"])
+        user.email = os.environ["DEMO_EMAIL"]
         user.is_approved = True
         user.is_available = False  # real cases must never go to the demo user
         user.save()
