@@ -1,54 +1,64 @@
-from calls.models import Escalation
-from calls.services import assign_counsellor
-
 import json
 
 from calls.models import Escalation, Lead
 from calls.services import assign_counsellor
 from courses.models import Course
 
-TOOLS = [{
-    "type": "function",
-    "function": {
-        "name": "escalate_to_human",
-        "description": "Hand the caller to a human counsellor.",
-        "parameters": {
-            "type": "object",
-            "properties": {
-                "reason": {"type": "string", "enum": ["payment", "guidance"]},
-                "name": {"type": "string", "description": "Caller's name"},
-            },
-            "required": ["reason", "name"],
-        },
-    },
-}]
 
-
-TOOLS.append({
-    "type": "function",
-    "function": {
-        "name": "save_lead_details",
-        "description": "Save what the caller has told you. Send only known fields.",
-        "parameters": {
-            "type": "object",
-            "properties": {
-                "name": {"type": "string"},
-                "goal": {"type": "string"},
-                "level": {"type": "string", "enum": Course.Level.values},
-                "budget": {"type": "number"},
-                "course": {"type": "string", "description": "Exact course name"},
-                "interest": {"type": "string", "enum": Lead.Interest.values},
+def tool(name, description, properties, required=()):
+    return {
+        "type": "function",
+        "function": {
+            "name": name,
+            "description": description,
+            "parameters": {
+                "type": "object",
+                "properties": properties,
+                "required": list(required),
             },
         },
-    },
-})
+    }
 
-def escalate_to_human(call, reason, name):
+
+TEXT = {"type": "string"}
+
+TOOLS = [
+    tool(
+        "escalate_to_human",
+        "Hand the caller to a human counsellor.",
+        {
+            "reason": {"type": "string", "enum": Escalation.Reason.values},
+            "name": TEXT,
+            "summary": {
+                "type": "string",
+                "description": "Two sentences for the counsellor about what the caller wants",
+            },
+        },
+        required=("reason", "name", "summary"),
+    ),
+    tool(
+        "save_lead_details",
+        "Save what the caller has told you. Send only known fields.",
+        {
+            "name": TEXT,
+            "goal": TEXT,
+            "level": {"type": "string", "enum": Course.Level.values},
+            "budget": {"type": "number"},
+            "course": {"type": "string", "description": "Exact course name"},
+            "interest": {"type": "string", "enum": Lead.Interest.values},
+        },
+    ),
+]
+
+
+def escalate_to_human(call, reason, name, summary=""):
     if reason not in Escalation.Reason.values:
         return "Invalid reason."
 
     call.lead.name = name[:150]
     call.lead.save(update_fields=["name"])
+    call.summary = summary[:500]
+    call.save(update_fields=["summary"])
 
     open_cases = call.escalations.filter(reason=reason).exclude(
         status=Escalation.Status.RESOLVED

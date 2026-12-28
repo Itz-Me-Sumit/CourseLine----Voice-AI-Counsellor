@@ -52,7 +52,7 @@ export default function App() {
             {cases.length === 0 && <p>No cases yet.</p>}
             {cases.map((c) => (
               <div key={c.id} className={`case ${c.status}`}>
-                <strong>{c.name || "Unknown caller"}</strong> ({c.phone})
+                <strong>{c.name || "Unknown caller"}</strong> ({c.phone}) {c.summary && <p>{c.summary}</p>}
                 <small>{c.reason} | {c.status} | {c.counsellor || "not assigned"}</small>
                 {c.status === "assigned" && (
                   <button onClick={() => resolveCase(c.id)}>Mark resolved</button>

@@ -34,6 +34,7 @@ def escalations(request):
             "phone": mask(case.call.lead.phone),
             "reason": case.get_reason_display(),
             "status": case.status,
+            "summary": case.call.summary,
             "counsellor": case.counsellor.email if case.counsellor else None,
         }
         for case in cases.order_by("-created_at")
