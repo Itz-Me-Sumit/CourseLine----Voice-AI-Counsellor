@@ -1,3 +1,5 @@
+from functools import partial
+
 from channels.db import database_sync_to_async
 from channels.generic.websocket import AsyncJsonWebsocketConsumer
 
@@ -41,7 +43,8 @@ class VoiceConsumer(AsyncJsonWebsocketConsumer):
         lead, _ = Lead.objects.get_or_create(phone=phone)
         return Call.objects.create(lead=lead, call_sid=call_sid)
 
-    @database_sync_to_async
+    # Own thread for each reply, so one slow call does not block the others
+    @partial(database_sync_to_async, thread_sensitive=False)
     def answer(self, text):
         self.history.append({"role": "user", "content": text})
         reply = check_reply(generate_reply(self.history, self.call))

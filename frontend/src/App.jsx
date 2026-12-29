@@ -21,12 +21,17 @@ export default function App() {
   useEffect(() => {
     const load = () =>
       fetch("/api/escalations/")
-        .then((res) => (res.ok ? res.json() : Promise.reject()))
-        .then((data) => {
-          setCases(data.cases);
-          setError(false);
+        .then((res) => {
+          // A redirect means signed out, 403 means not approved
+          if (res.redirected || res.status === 403) return setError(true);
+          if (!res.ok) return Promise.reject();
+          return res.json().then((data) => {
+            setCases(data.cases);
+            setError(false);
+          });
         })
-        .catch(() => setError(true));
+        // Temporary failure: keep the screen that is already open
+        .catch(() => setError((previous) => previous ?? true));
 
     load();
     const timer = setInterval(load, 3000);

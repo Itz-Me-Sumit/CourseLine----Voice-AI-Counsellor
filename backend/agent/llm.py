@@ -13,6 +13,8 @@ def generate_reply(history, call):
     client = OpenAI(
         base_url="https://openrouter.ai/api/v1",
         api_key=os.environ["OPENROUTER_API_KEY"],
+        timeout=8,  # seconds; a caller is waiting on the line
+        max_retries=1,
     )
     messages = [{"role": "system", "content": system_prompt()}, *history]
 
