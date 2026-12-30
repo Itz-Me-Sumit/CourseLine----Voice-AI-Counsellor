@@ -1,8 +1,20 @@
 {% extends "allauth/layouts/base.html" %}
 {% block head_title %}Waiting for approval{% endblock %}
 {% block content %}
+{% if user.role_chosen %}
 <h1>Almost there</h1>
-<p>Your account <strong>{{ user.email }}</strong> is created. An admin needs to approve it before you can see cases.</p>
-<p>You will get an email once it is approved.</p>
+<p>Your request to join as <strong>{{ user.get_role_display }}</strong> is with the admin.</p>
+<p>You will get an email at <strong>{{ user.email }}</strong> once it is approved.</p>
+{% else %}
+<h1>One last step</h1>
+<p>Which role do you want to register for?</p>
+<form method="post">
+  {% csrf_token %}
+  {% for value, label in roles %}
+  <p><label><input type="radio" name="role" value="{{ value }}" required> {{ label }}</label></p>
+  {% endfor %}
+  <button type="submit">Send request</button>
+</form>
+{% endif %}
 <p><a href="{% url 'account_logout' %}">Sign out</a></p>
 {% endblock %}

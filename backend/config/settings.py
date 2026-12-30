@@ -154,6 +154,7 @@ DEFAULT_FROM_EMAIL = os.environ["EMAIL_USER"]
 ACCOUNT_SIGNUP_FIELDS = ["email*", "username*", "password1*", "password2*"]
 
 
+ACCOUNT_SIGNUP_FORM_CLASS = "accounts.forms.SignupForm"
 AUTH_USER_MODEL = "accounts.User"
 ASGI_APPLICATION = "config.asgi.application"
 

@@ -24,8 +24,10 @@ def is_admin(user):
 def send_approval_mail(user):
     try:
         send_mail(
-            "Your CourseLine counsellor account is approved",
-            f"You can now sign in: {os.environ['SITE_URL']}/accounts/login/",
+            f"Your CourseLine {user.get_role_display().lower()} account is approved",
+            f"You have been assigned the {user.get_role_display().lower()} role.\n"
+            f"Sign in here: {os.environ['SITE_URL']}/accounts/login/\n"
+            "If you do not have a password, use Continue with Google.",
             None,
             [user.email],
         )
@@ -46,9 +48,10 @@ def me_info(request):
     })
 
 
-def counsellors():
+def members():
     # The demo account is hidden so it can never be given real callers
-    return User.objects.filter(role=User.Role.COUNSELLOR).exclude(username="demo")
+    roles = [User.Role.COUNSELLOR, User.Role.MANAGER]
+    return User.objects.filter(role__in=roles).exclude(username="demo")
 
 
 @login_required
@@ -56,15 +59,21 @@ def team(request):
     if not is_admin(request.user):
         return JsonResponse({"error": "Admins only"}, status=403)
 
-    if request.method == "POST":  # add a counsellor by email
-        email = str(json.loads(request.body).get("email", "")).strip().lower()
+    if request.method == "POST":  # add a counsellor or course manager by email
+        data = json.loads(request.body)
+        role = data.get("role", User.Role.COUNSELLOR)
+        if role not in (User.Role.COUNSELLOR, User.Role.MANAGER):
+            return JsonResponse({"error": "Choose a role"}, status=400)
+        email = str(data.get("email", "")).strip().lower()
         try:
             validate_email(email)
         except ValidationError:
             return JsonResponse({"error": "Enter a valid email"}, status=400)
         if len(email) > 150 or User.objects.filter(Q(email__iexact=email) | Q(username=email)).exists():
             return JsonResponse({"error": "This email cannot be added"}, status=400)
-        user = User.objects.create_user(username=email, email=email, is_approved=True)
+        user = User.objects.create_user(
+            username=email, email=email, role=role, role_chosen=True, is_approved=True
+        )
         return JsonResponse({"mail_sent": send_approval_mail(user)})
 
     open_count = Count("escalation", filter=Q(escalation__status=Escalation.Status.ASSIGNED))
@@ -72,12 +81,16 @@ def team(request):
         {
             "id": u.id,
             "email": u.email,
+            "role": u.role,
             "approved": u.is_approved,
             "available": u.is_available,
             "limit": u.max_open_cases,
             "open": u.open_cases,
         }
-        for u in counsellors().annotate(open_cases=open_count).order_by("is_approved", "email")
+        for u in members()
+        .filter(Q(is_approved=True) | Q(role_chosen=True))
+        .annotate(open_cases=open_count)
+        .order_by("is_approved", "email")
     ]
     return JsonResponse({"team": data})
 
@@ -87,7 +100,7 @@ def update_member(request, user_id):
     if request.method != "POST" or not is_admin(request.user):
         return JsonResponse({"error": "Not allowed"}, status=403)
 
-    user = get_object_or_404(counsellors(), pk=user_id)
+    user = get_object_or_404(members(), pk=user_id)
     data = json.loads(request.body)
     was_approved = user.is_approved
     for key, field in (("approved", "is_approved"), ("available", "is_available")):

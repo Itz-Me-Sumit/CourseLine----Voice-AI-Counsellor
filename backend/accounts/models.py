@@ -13,6 +13,7 @@ class User(AbstractUser):
     email = models.EmailField(unique=True)
     role = models.CharField(max_length=20, choices=Role.choices, default=Role.COUNSELLOR)
     is_approved = models.BooleanField(default=False)
+    role_chosen = models.BooleanField(default=False)
     is_available = models.BooleanField(default=False)
     max_open_cases = models.PositiveIntegerField(default=5)
     last_assigned_at = models.DateTimeField(null=True, blank=True)

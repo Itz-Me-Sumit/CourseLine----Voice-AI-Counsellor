@@ -1,5 +1,10 @@
 import { useEffect, useState } from "react";
 
+const GROUPS = [
+  ["counsellor", "Counsellors"],
+  ["manager", "Course managers"],
+];
+
 function post(url, body) {
   const token = document.cookie.match(/csrftoken=([^;]+)/)?.[1];
   return fetch(url, {
@@ -10,32 +15,22 @@ function post(url, body) {
 }
 
 export default function AdminPanel() {
-  const [isAdmin, setIsAdmin] = useState(false);
   const [team, setTeam] = useState([]);
   const [email, setEmail] = useState("");
+  const [role, setRole] = useState("counsellor");
   const [note, setNote] = useState("");
 
   const load = () =>
     fetch("/api/team/")
       .then((res) => (res.ok ? res.json() : Promise.reject()))
       .then((data) => setTeam(data.team))
-      .catch(() => setNote("Could not load the team."));
+      .catch(() => setNote("Could not load the users."));
 
   useEffect(() => {
-    fetch("/api/me/")
-      .then((res) => res.json())
-      .then((data) => setIsAdmin(data.is_admin))
-      .catch(() => {});
-  }, []);
-
-  useEffect(() => {
-    if (!isAdmin) return;
     load();
     const timer = setInterval(load, 5000);
     return () => clearInterval(timer);
-  }, [isAdmin]);
-
-  if (!isAdmin) return null;
+  }, []);
 
   const send = (url, body) =>
     post(url, body)
@@ -45,45 +40,58 @@ export default function AdminPanel() {
       })
       .catch(() => setNote("Something went wrong."));
 
-  const add = () => {
-    send("/api/team/", { email });
+  const add = (e) => {
+    e.preventDefault();
+    send("/api/team/", { email, role });
     setEmail("");
+  };
+
+  const toggle = (u) => {
+    if (u.approved && !window.confirm(`Remove access for ${u.email}?`)) return;
+    send(`/api/team/${u.id}/`, { approved: !u.approved });
   };
 
   return (
     <section className="team">
-      <h2>Counsellors</h2>
-      <div className="add">
-        <input type="email" value={email} placeholder="counsellor@gmail.com" onChange={(e) => setEmail(e.target.value)} />
-        <button onClick={add}>Add counsellor</button>
+      <h2>Manage users</h2>
+      <form className="user-form" onSubmit={add}>
+        <input type="email" value={email} required placeholder="person@gmail.com" onChange={(e) => setEmail(e.target.value)} />
+        <select value={role} onChange={(e) => setRole(e.target.value)}>
+          <option value="counsellor">Counsellor</option>
+          <option value="manager">Course manager</option>
+        </select>
+        <button type="submit">Create account</button>
         <span className="muted">{note}</span>
-      </div>
-      <div className="scroll">
-        <table>
-          <thead>
-            <tr><th>Email</th><th>Access</th><th>Taking cases</th><th>Open</th><th>Limit</th></tr>
-          </thead>
-          <tbody>
-            {team.map((u) => (
-              <tr key={u.id}>
-                <td>{u.email}</td>
-                <td>
-                  <button onClick={() => (!u.approved || window.confirm(`Remove access for ${u.email}?`)) && send(`/api/team/${u.id}/`, { approved: !u.approved })}>
-                    {u.approved ? "Remove access" : "Approve"}
-                  </button>
-                </td>
-                <td>
-                  <input type="checkbox" checked={u.available} disabled={!u.approved} onChange={(e) => send(`/api/team/${u.id}/`, { available: e.target.checked })} />
-                </td>
-                <td>{u.open}</td>
-                <td>
-                  <input type="number" min="1" max="50" key={u.limit} defaultValue={u.limit} onBlur={(e) => Number(e.target.value) !== u.limit && send(`/api/team/${u.id}/`, { limit: Number(e.target.value) })} />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        {team.length === 0 && <p className="muted">No counsellors yet. Add one by email above.</p>}
+      </form>
+
+      <div className="columns">
+        {GROUPS.map(([key, title]) => {
+          const people = team.filter((u) => u.role === key);
+          return (
+            <div key={key}>
+              <h3>{title} ({people.length})</h3>
+              {people.length === 0 && <p className="muted">Nobody yet.</p>}
+              {people.map((u) => (
+                <div key={u.id} className={`case ${u.approved ? "" : "waiting"}`}>
+                  <strong>{u.email}</strong>
+                  <div className="muted">{u.approved ? "Approved" : "Waiting for approval"}</div>
+                  {key === "counsellor" && u.approved && (
+                    <div className="add">
+                      <label>
+                        <input type="checkbox" checked={u.available} onChange={(e) => send(`/api/team/${u.id}/`, { available: e.target.checked })} /> Taking cases
+                      </label>
+                      <span className="muted">Open: {u.open}</span>
+                      <label>
+                        Limit <input className="limit" type="number" min="1" max="50" key={u.limit} defaultValue={u.limit} onBlur={(e) => Number(e.target.value) !== u.limit && send(`/api/team/${u.id}/`, { limit: Number(e.target.value) })} />
+                      </label>
+                    </div>
+                  )}
+                  <button onClick={() => toggle(u)}>{u.approved ? "Remove access" : "Approve"}</button>
+                </div>
+              ))}
+            </div>
+          );
+        })}
       </div>
     </section>
   );

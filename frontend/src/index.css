@@ -24,3 +24,17 @@ table { width: 100%; border-collapse: collapse; background: var(--card); }
 th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); }
 td button { margin: 0; }
 td input[type="number"] { width: 70px; padding: 6px; }
+button:disabled { opacity: 0.55; cursor: default; }
+.course-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 28px; padding: 16px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+.course-form label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.course-form input, .course-form select, .course-form textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; font: inherit; }
+.course-form .wide { grid-column: 1 / -1; }
+.course-form label.check { flex-direction: row; align-items: center; }
+.course-form label.check input { width: auto; }
+.user-form { display: grid; grid-template-columns: 1fr 200px auto; gap: 10px; align-items: center; margin-bottom: 20px; padding: 16px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+.user-form input, .user-form select { width: 100%; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; font: inherit; }
+.user-form button { margin: 0; }
+.user-form span { grid-column: 1 / -1; }
+.add input.limit { min-width: 0; width: 70px; padding: 6px; }
+.add input[type="checkbox"] { min-width: 0; }
+@media (max-width: 640px) { .user-form { grid-template-columns: 1fr; } }
