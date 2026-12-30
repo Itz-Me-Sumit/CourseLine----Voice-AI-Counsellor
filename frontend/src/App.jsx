@@ -66,7 +66,7 @@ export default function App() {
                 <strong>{c.name || "Unknown caller"}</strong> <span className="muted">{c.phone}</span>
                 {c.summary && <p>{c.summary}</p>}
                 <div className="muted">{c.reason} | {c.status} | {c.counsellor || "not assigned"}</div>
-                {c.status === "assigned" && (
+                {c.can_resolve && (
                   <button onClick={() => resolveCase(c.id)}>Mark resolved</button>
                 )}
               </div>

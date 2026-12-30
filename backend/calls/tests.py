@@ -1,3 +1,5 @@
+from unittest.mock import patch
+
 from django.test import TestCase
 
 from accounts.models import User
@@ -32,6 +34,28 @@ class AssignmentTests(TestCase):
         assign_waiting()
         third.refresh_from_db()
         self.assertEqual(third.counsellor, a)
+
+class DemoAccessTests(TestCase):
+    def test_demo_reads_real_calls_only_when_enabled(self):
+        demo = User.objects.create_user(username="demo", email="d@example.com", is_approved=True)
+        staff = User.objects.create_user(username="s", email="s@example.com", is_approved=True)
+        lead = Lead.objects.create(phone="+919876543210")
+        call = Call.objects.create(lead=lead, call_sid="LIVE1")
+        case = Escalation.objects.create(call=call, reason="payment", counsellor=staff, status="assigned")
+        self.client.force_login(demo)
+
+        with patch.dict("os.environ", {"DEMO_SEES_LIVE_CALLS": "False"}):
+            self.assertEqual(self.client.get("/api/escalations/").json()["cases"], [])
+
+        with patch.dict("os.environ", {"DEMO_SEES_LIVE_CALLS": "True"}):
+            seen = self.client.get("/api/escalations/").json()["cases"][0]
+            self.assertEqual(seen["phone"], "******3210")
+            self.assertEqual(seen["counsellor"], "a counsellor")
+            self.assertFalse(seen["can_resolve"])
+            self.assertEqual(len(self.client.get("/api/calls/").json()["calls"]), 1)
+            response = self.client.post(f"/api/escalations/{case.id}/resolve/")
+            self.assertEqual(response.status_code, 404)
+
 
 class DashboardApiTests(TestCase):
     def test_counsellor_sees_only_own_cases(self):

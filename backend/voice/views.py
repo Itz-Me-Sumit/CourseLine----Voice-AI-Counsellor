@@ -16,11 +16,16 @@ def incoming_call(request):
     if not from_twilio(f"https://{host}{request.path}", request.POST.dict(), signature):
         return HttpResponseForbidden()
 
+    notice = "This call is saved. "
+    if os.environ.get("DEMO_SEES_LIVE_CALLS") == "True":
+        notice = ("This is a demo line. The call is saved and shown to reviewers, "
+                  "so please do not share private details. ")
+
     connect = Connect()
     connect.conversation_relay(
         url=f"wss://{host}/ws/voice/",
         welcome_greeting="Hello, I am the AI counsellor of CourseLine. "
-                         "This call is saved. How can I help you?",
+                         f"{notice}How can I help you?",
     )
     response = VoiceResponse()
     response.append(connect)

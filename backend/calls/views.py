@@ -1,3 +1,5 @@
+import os
+
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
 
@@ -14,6 +16,15 @@ from .models import Call, Escalation
 from .services import assign_waiting
 
 
+def demo_sees_live(user):
+    """Judges' demo login may read real calls while this setting is on."""
+    return user.username == "demo" and os.environ.get("DEMO_SEES_LIVE_CALLS") == "True"
+
+
+def sees_all(user):
+    return user.role == User.Role.ADMIN or demo_sees_live(user)
+
+
 def mask(phone):
     return "******" + phone[-4:]
 
@@ -24,7 +35,7 @@ def escalations(request):
         return JsonResponse({"error": "Not approved"}, status=403)
 
     cases = Escalation.objects.select_related("call__lead", "counsellor")
-    if request.user.role != User.Role.ADMIN:
+    if not sees_all(request.user):
         cases = cases.filter(counsellor=request.user)
 
     data = [
@@ -37,7 +48,13 @@ def escalations(request):
             "reason": case.get_reason_display(),
             "status": case.status,
             "summary": case.call.summary,
-            "counsellor": case.counsellor.email if case.counsellor else None,
+            "counsellor": None
+            if not case.counsellor
+            else "a counsellor"
+            if demo_sees_live(request.user) and case.counsellor != request.user
+            else case.counsellor.email,
+            "can_resolve": case.status == Escalation.Status.ASSIGNED
+            and (request.user.role == User.Role.ADMIN or case.counsellor == request.user),
         }
         for case in cases.order_by("-created_at")
     ]
@@ -67,7 +84,7 @@ def recent_calls(request):
         return JsonResponse({"error": "Not approved"}, status=403)
 
     calls = Call.objects.select_related("lead__course").prefetch_related("messages")
-    if request.user.role != User.Role.ADMIN:
+    if not sees_all(request.user):
         calls = calls.filter(escalations__counsellor=request.user).distinct()
 
     data = [
