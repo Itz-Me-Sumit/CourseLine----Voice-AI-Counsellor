@@ -40,12 +40,12 @@ COURSES = [
 
 
 class Command(BaseCommand):
-    help = "Add or update sample courses."
+    help = "Add sample courses that do not exist yet."
 
     def handle(self, *args, **options):
         today = timezone.localdate()
         for name, category, level, fees, weeks, start, description, skills, audience, guidance in COURSES:
-            Course.objects.update_or_create(
+            Course.objects.get_or_create(
                 name=name,
                 defaults={
                     "category": category, "level": level, "fees": fees, "duration_weeks": weeks,

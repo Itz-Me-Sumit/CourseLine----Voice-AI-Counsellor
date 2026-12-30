@@ -12,6 +12,7 @@ from django.views.decorators.csrf import ensure_csrf_cookie
 
 from calls.models import Escalation
 from calls.services import assign_waiting
+from courses.api import can_manage
 
 from .models import User
 
@@ -36,7 +37,13 @@ def send_approval_mail(user):
 @login_required
 @ensure_csrf_cookie
 def me_info(request):
-    return JsonResponse({"email": request.user.email, "is_admin": is_admin(request.user)})
+    user = request.user
+    return JsonResponse({
+        "email": user.email,
+        "is_admin": is_admin(user),
+        "can_manage_courses": can_manage(user),
+        "is_manager": user.role == User.Role.MANAGER,
+    })
 
 
 def counsellors():
