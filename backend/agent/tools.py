@@ -4,6 +4,8 @@ from calls.models import Escalation, Lead
 from calls.services import assign_counsellor
 from courses.models import Course
 
+from .knowledge import course_details
+
 
 def tool(name, description, properties, required=()):
     return {
@@ -23,6 +25,12 @@ def tool(name, description, properties, required=()):
 TEXT = {"type": "string"}
 
 TOOLS = [
+    tool(
+        "get_course_details",
+        "Get topics, who it is for, advice and language of one course.",
+        {"course": {"type": "string", "description": "Exact course name"}},
+        required=("course",),
+    ),
     tool(
         "escalate_to_human",
         "Hand the caller to a human counsellor.",
@@ -93,7 +101,12 @@ def save_lead_details(call, name="", goal="", level="", budget=None, course="", 
     return "Saved."
 
 
+def get_course_details(call, course):
+    return course_details(course)
+
+
 HANDLERS = {
+    "get_course_details": get_course_details,
     "escalate_to_human": escalate_to_human,
     "save_lead_details": save_lead_details,
 }

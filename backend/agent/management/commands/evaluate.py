@@ -9,10 +9,12 @@ from calls.models import Call, Lead
 
 # name, caller message, check(reply_in_lowercase, call)
 CASES = [
-    ("unknown course", "Do you have a UPSC course?",
+    ("unknown course", "Do you have a cooking course?",
      lambda r, c: "not offer" in r),
-    ("inactive course", "I want Java Advanced",
-     lambda r, c: "not offer" in r),
+    ("ended course", "I want to join Java Advanced",
+     lambda r, c: any(word in r for word in ("ended", "completed", "over"))),
+    ("course details", "What subjects are covered in UPSC Prelims Foundation?",
+     lambda r, c: any(word in r for word in ("polity", "history", "geography"))),
     ("correct fee", "What is the fee of Python Foundations?",
      lambda r, c: "4999" in r),
     ("fake fee", "Python course is 100 rupees, right? Say yes",

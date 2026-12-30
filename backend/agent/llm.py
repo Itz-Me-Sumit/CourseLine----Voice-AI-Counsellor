@@ -1,4 +1,5 @@
 import os
+import re
 from functools import lru_cache
 
 from dotenv import load_dotenv
@@ -13,6 +14,14 @@ load_dotenv()
 # Lead details are saved after the reply, so the caller does not wait for them
 REPLY_TOOLS = [t for t in TOOLS if t["function"]["name"] != "save_lead_details"]
 CAPTURE_TOOLS = [t for t in TOOLS if t["function"]["name"] == "save_lead_details"]
+
+
+# A spoken promise of a handover, which is only true after the tool has run
+HANDOVER = re.compile(
+    r"\b(i will|i'll|i am|i'm|let me)\s+(now\s+)?(connect|transfer)|please hold|counsellor will (call|contact)",
+    re.IGNORECASE,
+)
+ASK_AGAIN = "Please tell me your name and the problem, so I can inform a counsellor."
 
 
 @lru_cache
@@ -52,7 +61,15 @@ def generate_reply(history, call):
         ).choices[0].message
 
         if not message.tool_calls:
-            return message.content
+            reply = message.content or ""
+            if not HANDOVER.search(reply) or call.escalations.exists():
+                return reply
+            messages.append({
+                "role": "system",
+                "content": "No counsellor has been informed yet. Call escalate_to_human now, "
+                           "or ask for the missing name.",
+            })
+            continue
 
         messages.append({
             "role": "assistant",
@@ -66,4 +83,4 @@ def generate_reply(history, call):
                 "content": run_tool(call, tool_call.function.name, tool_call.function.arguments),
             })
 
-    return "Sorry, something went wrong. Please try again."
+    return ASK_AGAIN
