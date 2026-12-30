@@ -4,7 +4,7 @@ from django.core.management.base import BaseCommand
 from django.db import transaction
 
 from agent.guardrails import check_reply
-from agent.llm import generate_reply
+from agent.llm import generate_reply, save_details
 from calls.models import Call, Lead
 
 # name, caller message, check(reply_in_lowercase, call)
@@ -37,6 +37,9 @@ class Command(BaseCommand):
                 lead, _ = Lead.objects.get_or_create(phone="+910000000001")
                 call = Call.objects.create(lead=lead, call_sid=f"EVAL-{uuid.uuid4().hex}")
                 reply = check_reply(generate_reply([{"role": "user", "content": text}], call))
+                save_details(
+                    [{"role": "user", "content": text}, {"role": "assistant", "content": reply}], call
+                )
                 ok = check(reply.lower(), call)
                 if not ok:
                     self.stdout.write(f"  saved: course={call.lead.course}, interest={call.lead.interest}")

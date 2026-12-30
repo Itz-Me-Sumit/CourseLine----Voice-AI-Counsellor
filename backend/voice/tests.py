@@ -17,6 +17,11 @@ def signed_headers():
 
 
 class VoiceSocketTests(TransactionTestCase):
+    def setUp(self):
+        patcher = patch("voice.consumers.save_details")
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
     async def test_unsigned_connection_is_rejected(self):
         ws = WebsocketCommunicator(application, "/ws/voice/")
         connected, _ = await ws.connect()

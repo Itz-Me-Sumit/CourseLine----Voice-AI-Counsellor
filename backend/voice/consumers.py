@@ -1,10 +1,11 @@
+import asyncio
 from functools import partial
 
 from channels.db import database_sync_to_async
 from channels.generic.websocket import AsyncJsonWebsocketConsumer
 
 from agent.guardrails import check_reply, clean_input
-from agent.llm import generate_reply
+from agent.llm import generate_reply, save_details
 from calls.models import Call, Lead, Message
 import os
 from .security import from_twilio
@@ -19,6 +20,7 @@ class VoiceConsumer(AsyncJsonWebsocketConsumer):
     async def connect(self):
         self.call = None
         self.history = []
+        self.capture = None
         headers = dict(self.scope["headers"])
         signature = headers.get(b"x-twilio-signature", b"").decode()
         url = f"wss://{os.environ['PUBLIC_HOST']}/ws/voice/"
@@ -37,6 +39,15 @@ class VoiceConsumer(AsyncJsonWebsocketConsumer):
                 logger.exception("Agent reply failed")
                 reply = "Sorry, I had a problem. Please say that again."
             await self.send_json({"type": "text", "token": reply, "last": True})
+            self.capture = asyncio.create_task(self.save_lead(self.capture, list(self.history)))
+
+    async def save_lead(self, previous, history):
+        if previous:
+            await previous  # keep the saves of one call in order
+        try:
+            await database_sync_to_async(save_details, thread_sensitive=False)(history, self.call)
+        except Exception:
+            logger.exception("Saving lead details failed")
 
     @database_sync_to_async
     def start_call(self, phone, call_sid):
@@ -55,3 +66,5 @@ class VoiceConsumer(AsyncJsonWebsocketConsumer):
     async def disconnect(self, code):
         if self.call:
             await Call.objects.filter(pk=self.call.pk).aupdate(ended_at=timezone.now())
+        if self.capture:
+            await self.capture

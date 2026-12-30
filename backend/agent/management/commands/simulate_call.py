@@ -42,4 +42,4 @@ class Command(BaseCommand):
             reply = await socket.receive_json_from(timeout=60)
             seconds = time.perf_counter() - start
             self.stdout.write(f"Agent ({seconds:.1f}s): {reply['token']}")
-        await socket.disconnect()
+        await socket.disconnect(timeout=30)  # let the last save finish

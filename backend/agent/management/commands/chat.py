@@ -1,6 +1,6 @@
 from django.core.management.base import BaseCommand
 
-from agent.llm import generate_reply
+from agent.llm import generate_reply, save_details
 
 import uuid
 
@@ -32,3 +32,4 @@ class Command(BaseCommand):
             Message.objects.create(call=call, speaker="agent", text=reply)
             history.append({"role": "assistant", "content": reply})
             self.stdout.write(f"Agent: {reply}")
+            save_details(history, call)
