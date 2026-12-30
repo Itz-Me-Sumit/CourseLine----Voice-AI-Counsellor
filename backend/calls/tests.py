@@ -81,3 +81,20 @@ class DashboardApiTests(TestCase):
         cases = self.client.get("/api/escalations/").json()["cases"]
 
         self.assertEqual(cases[0]["phone"], "+919876543210")
+
+
+class StudentListTests(TestCase):
+    def test_counsellor_sees_own_students_with_chat(self):
+        me = User.objects.create_user(username="me", email="me@example.com", is_approved=True)
+        for number, counsellor in (("+919876543210", me), ("+919000000000", None)):
+            call = Call.objects.create(lead=Lead.objects.create(phone=number), call_sid=number, summary="Note")
+            call.messages.create(speaker="caller", text="Hi")
+            Escalation.objects.create(call=call, reason="payment", counsellor=counsellor, status="assigned")
+
+        self.client.force_login(me)
+        found = self.client.get("/api/students/").json()["students"]
+
+        self.assertEqual(len(found), 1)
+        self.assertEqual(found[0]["phone"], "+919876543210")
+        self.assertEqual(found[0]["calls"][0]["summary"], "Note")
+        self.assertEqual(found[0]["calls"][0]["messages"][0]["text"], "Hi")

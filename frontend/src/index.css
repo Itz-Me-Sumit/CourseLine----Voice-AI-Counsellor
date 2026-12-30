@@ -38,3 +38,11 @@ button:disabled { opacity: 0.55; cursor: default; }
 .add input.limit { min-width: 0; width: 70px; padding: 6px; }
 .add input[type="checkbox"] { min-width: 0; }
 @media (max-width: 640px) { .user-form { grid-template-columns: 1fr; } }
+.students { display: grid; grid-template-columns: 280px 1fr; gap: 20px; margin-top: 24px; align-items: start; }
+.students aside, .detail { max-height: 72vh; overflow-y: auto; }
+.students button.student { display: flex; flex-direction: column; gap: 2px; width: 100%; margin: 0 0 8px; text-align: left; background: var(--card); color: var(--ink); border: 1px solid var(--line); }
+.students button.student.active { border-color: var(--brand); border-left: 4px solid var(--brand); }
+.detail { padding: 16px 20px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+.detail h2 { margin: 0; }
+.detail-top { display: flex; justify-content: space-between; align-items: start; gap: 12px; margin-bottom: 16px; }
+@media (max-width: 720px) { .students { grid-template-columns: 1fr; } .students aside { max-height: 30vh; } }

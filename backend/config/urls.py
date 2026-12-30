@@ -9,6 +9,7 @@ from courses.api import course_detail, courses
 from calls.views import escalations
 
 from calls.views import escalations, resolve_escalation , recent_calls
+from calls.views import students
 
 urlpatterns = [
     path("api/me/", me_info),
@@ -23,4 +24,5 @@ urlpatterns = [
     path("api/escalations/", escalations),
     path("api/escalations/<int:case_id>/resolve/", resolve_escalation),
     path("api/calls/", recent_calls),
+    path("api/students/", students),
 ]

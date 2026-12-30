@@ -5,7 +5,7 @@ from channels.db import database_sync_to_async
 from channels.generic.websocket import AsyncJsonWebsocketConsumer
 
 from agent.guardrails import check_reply, clean_input
-from agent.llm import generate_reply, save_details
+from agent.llm import generate_reply, save_details, summarize
 from calls.models import Call, Lead, Message
 import os
 from .security import from_twilio
@@ -68,3 +68,10 @@ class VoiceConsumer(AsyncJsonWebsocketConsumer):
             await Call.objects.filter(pk=self.call.pk).aupdate(ended_at=timezone.now())
         if self.capture:
             await self.capture
+        if self.call and self.history:
+            try:
+                text = await database_sync_to_async(summarize, thread_sensitive=False)(self.history)
+                if text:
+                    await Call.objects.filter(pk=self.call.pk).aupdate(summary=text)
+            except Exception:
+                logger.exception("Call summary failed")

@@ -1,19 +1,11 @@
 import { useEffect, useState } from "react";
-import LiveCalls from "./LiveCalls";
+import Students from "./Students";
 import Landing from "./Landing";
 import AdminPanel from "./AdminPanel";
 import CourseManager from "./CourseManager";
 
 const SERVER = import.meta.env.DEV ? "http://127.0.0.1:8000" : "";
 const STATUSES = ["waiting", "assigned", "resolved"];
-
-function resolveCase(id) {
-  const token = document.cookie.match(/csrftoken=([^;]+)/)?.[1];
-  fetch(`/api/escalations/${id}/resolve/`, {
-    method: "POST",
-    headers: { "X-CSRFToken": token },
-  });
-}
 
 export default function App() {
   const [cases, setCases] = useState([]);
@@ -81,23 +73,7 @@ export default function App() {
                 </div>
               ))}
             </div>
-            <div className="columns">
-              <section>
-                <h2>Escalations</h2>
-                {cases.length === 0 && <p className="muted">No cases yet.</p>}
-                {cases.map((c) => (
-                  <div key={c.id} className={`case ${c.status}`}>
-                    <strong>{c.name || "Unknown caller"}</strong> <span className="muted">{c.phone}</span>
-                    {c.summary && <p>{c.summary}</p>}
-                    <div className="muted">{c.reason} | {c.status} | {c.counsellor || "not assigned"}</div>
-                    {c.can_resolve && (
-                      <button onClick={() => resolveCase(c.id)}>Mark resolved</button>
-                    )}
-                  </div>
-                ))}
-              </section>
-              <LiveCalls />
-            </div>
+            <Students />
           </>
         )}
       </main>

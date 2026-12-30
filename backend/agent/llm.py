@@ -51,6 +51,23 @@ def save_details(history, call):
         run_tool(call, tool_call.function.name, tool_call.function.arguments)
 
 
+def summarize(history):
+    """Short note about one call for the counsellor."""
+    transcript = "\n".join(f"{m['role']}: {m['content']}" for m in history)
+    message = get_client().chat.completions.create(
+        model=os.environ["LLM_MODEL"],
+        messages=[
+            {"role": "system", "content": (
+                "Summarize this phone call for a human counsellor in at most three short sentences: "
+                "what the caller asked, what they were told, and what still needs follow up. "
+                "Use only what is in the call. Plain text."
+            )},
+            {"role": "user", "content": transcript},
+        ],
+    ).choices[0].message
+    return (message.content or "").strip()
+
+
 def generate_reply(history, call):
     client = get_client()
     messages = [{"role": "system", "content": system_prompt()}, *history]

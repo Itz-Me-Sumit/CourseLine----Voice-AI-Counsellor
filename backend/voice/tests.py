@@ -5,7 +5,7 @@ from channels.testing import WebsocketCommunicator
 from django.test import TransactionTestCase
 from twilio.request_validator import RequestValidator
 
-from calls.models import Message
+from calls.models import Call, Message
 from config.asgi import application
 
 
@@ -18,9 +18,10 @@ def signed_headers():
 
 class VoiceSocketTests(TransactionTestCase):
     def setUp(self):
-        patcher = patch("voice.consumers.save_details")
-        patcher.start()
-        self.addCleanup(patcher.stop)
+        for name, value in (("save_details", None), ("summarize", "Asked about fees.")):
+            patcher = patch(f"voice.consumers.{name}", return_value=value)
+            patcher.start()
+            self.addCleanup(patcher.stop)
 
     async def test_unsigned_connection_is_rejected(self):
         ws = WebsocketCommunicator(application, "/ws/voice/")
@@ -38,6 +39,7 @@ class VoiceSocketTests(TransactionTestCase):
             self.assertEqual(reply["token"], "Hello there.")
             self.assertEqual(await Message.objects.acount(), 2)
             await ws.disconnect()
+            self.assertEqual((await Call.objects.aget(call_sid="CA1")).summary, "Asked about fees.")
     async def test_llm_failure_gives_fallback(self):
         with patch("voice.consumers.generate_reply", side_effect=RuntimeError):
             ws = WebsocketCommunicator(application, "/ws/voice/", headers=signed_headers())
