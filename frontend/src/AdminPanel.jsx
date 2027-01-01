@@ -51,9 +51,14 @@ export default function AdminPanel() {
     send(`/api/team/${u.id}/`, { approved: !u.approved });
   };
 
+  const remove = (u) => {
+    if (!window.confirm(`Delete ${u.email} permanently? This cannot be undone.`)) return;
+    send(`/api/team/${u.id}/`, { delete: true });
+  };
+
   return (
     <section className="team">
-      <h2>Manage users</h2>
+      <h2>Add a person</h2>
       <form className="user-form" onSubmit={add}>
         <input type="email" value={email} required placeholder="person@gmail.com" onChange={(e) => setEmail(e.target.value)} />
         <select value={role} onChange={(e) => setRole(e.target.value)}>
@@ -86,7 +91,10 @@ export default function AdminPanel() {
                       </label>
                     </div>
                   )}
-                  <button onClick={() => toggle(u)}>{u.approved ? "Remove access" : "Approve"}</button>
+                  <div className="actions">
+                    <button className={u.approved ? "ghost" : ""} onClick={() => toggle(u)}>{u.approved ? "Remove access" : "Approve"}</button>
+                    <button className="danger" onClick={() => remove(u)}>Delete</button>
+                  </div>
                 </div>
               ))}
             </div>

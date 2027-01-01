@@ -47,29 +47,37 @@ export default function App() {
   // A course manager has no cases, so only the courses screen is shown
   const view = me.is_manager ? "courses" : tab;
 
+  const role = me.is_admin ? "Admin" : me.is_manager ? "Course manager" : "Counsellor";
+  const tabs = [["cases", "Students"], ["courses", "Courses"]];
+  if (me.is_admin) tabs.push(["users", "Manage users"]);
+  const showTabs = !me.is_manager && (me.can_manage_courses || me.is_admin);
+
   return (
-    <>
-      <header>
-        CourseLine
-        <a href={`${SERVER}/accounts/logout/`}>Sign out</a>
+    <div className="shell">
+      <header className="side">
+        <div className="brand">CourseLine</div>
+        <nav>
+          {showTabs && tabs.map(([key, text]) => (
+            <button key={key} className={view === key ? "on" : ""} onClick={() => setTab(key)}>{text}</button>
+          ))}
+        </nav>
+        <div className="who">
+          <strong>{role}</strong>
+          <span>{me.email}</span>
+          <a href={`${SERVER}/accounts/logout/`}>Sign out</a>
+        </div>
       </header>
       <main>
-        {!me.is_manager && (me.can_manage_courses || me.is_admin) && (
-          <nav className="add">
-            <button onClick={() => setTab("cases")} disabled={view === "cases"}>Cases</button>
-            <button onClick={() => setTab("courses")} disabled={view === "courses"}>Courses</button>
-            {me.is_admin && <button onClick={() => setTab("users")} disabled={view === "users"}>Manage users</button>}
-          </nav>
-        )}
+        <h1>{role} dashboard</h1>
         {view === "courses" && <CourseManager />}
         {view === "users" && <AdminPanel />}
         {view === "cases" && (
           <>
             <div className="stats">
               {STATUSES.map((status) => (
-                <div key={status} className="stat">
+                <div key={status} className={`stat ${status}`}>
                   <b>{cases.filter((c) => c.status === status).length}</b>
-                  {status}
+                  {status[0].toUpperCase() + status.slice(1)} cases
                 </div>
               ))}
             </div>
@@ -77,6 +85,6 @@ export default function App() {
           </>
         )}
       </main>
-    </>
+    </div>
   );
 }

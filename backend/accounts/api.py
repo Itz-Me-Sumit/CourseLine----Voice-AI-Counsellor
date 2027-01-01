@@ -102,6 +102,14 @@ def update_member(request, user_id):
 
     user = get_object_or_404(members(), pk=user_id)
     data = json.loads(request.body)
+    if data.get("delete") is True:  # open cases go back to the queue first
+        Escalation.objects.filter(counsellor=user, status=Escalation.Status.ASSIGNED).update(
+            counsellor=None, status=Escalation.Status.WAITING
+        )
+        user.delete()
+        assign_waiting()
+        return JsonResponse({"deleted": True})
+
     was_approved = user.is_approved
     for key, field in (("approved", "is_approved"), ("available", "is_available")):
         if isinstance(data.get(key), bool):

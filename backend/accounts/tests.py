@@ -40,3 +40,19 @@ class RoleRequestTests(TestCase):
         self.client.force_login(boss)
         self.client.post("/api/team/", {"email": "m@example.com", "role": "manager"}, content_type="application/json")
         self.assertIn("course manager", mail.outbox[-1].subject)
+
+
+class DeleteMemberTests(TestCase):
+    def test_only_admin_can_delete_and_admin_is_protected(self):
+        def make(name, role):
+            return User.objects.create_user(username=name, email=f"{name}@x.com", role=role, is_approved=True)
+        boss = make("boss", User.Role.ADMIN)
+        helper = make("helper", User.Role.COUNSELLOR)
+        post = lambda u: self.client.post(f"/api/team/{u.id}/", {"delete": True}, content_type="application/json")
+
+        self.client.force_login(helper)
+        self.assertEqual(post(helper).status_code, 403)
+        self.client.force_login(boss)
+        self.assertEqual(post(boss).status_code, 404)
+        self.assertEqual(post(helper).status_code, 200)
+        self.assertFalse(User.objects.filter(pk=helper.pk).exists())
