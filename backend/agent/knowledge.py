@@ -32,7 +32,7 @@ def course_catalog():
     lines = [
         f"- {c.name} | {c.get_category_display()} | level: {c.get_level_display()} | "
         f"fees: {int(c.fees)} rupees | {c.duration_weeks} weeks | {schedule(c)} | "
-        f"recordings: {'yes' if c.has_recordings else 'no'} | {c.description}"
+        f"recordings: {'yes' if c.has_recordings else 'no'} | {c.description.split('. ')[0]}"
         for c in courses
     ]
     return "\n".join(lines) or "No courses are available right now."
@@ -44,6 +44,7 @@ def course_details(name):
     if course is None:
         return "No course with this name."
     return (
+        f"About: {course.description or 'not listed'}\n"
         f"Topics: {course.skills or 'not listed'}\n"
         f"For: {course.audience or 'not listed'}\n"
         f"Advice for students: {course.guidance or 'not listed'}\n"
